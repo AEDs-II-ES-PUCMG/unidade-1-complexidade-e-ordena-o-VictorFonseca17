@@ -1,2 +1,5 @@
 # Bytecode gerado pelo compilador Java (javac / IDE)
 *.class
+
+# Maven
+target/
