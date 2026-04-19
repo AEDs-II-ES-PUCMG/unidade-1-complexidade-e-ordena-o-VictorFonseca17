@@ -4,6 +4,7 @@ import java.io.FileNotFoundException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Scanner;
 
 /**
@@ -35,6 +36,10 @@ public class AppOficina {
 
     static final int MAX_PEDIDOS = 100;
     static Produto[] produtos;
+    /** Cópia ordenada por identificador (id) — usada em busca binária. */
+    static Produto[] produtosPorId;
+    /** Cópia ordenada por descrição — usada em busca binária. */
+    static Produto[] produtosPorDescricao;
     static int quantProdutos = 0;
     static String nomeArquivoDados = "produtos.txt";
     static IOrdenador<Produto> ordenador;
@@ -105,6 +110,7 @@ public class AppOficina {
 
     // #endregion
     static Produto[] carregarProdutos(String nomeArquivo){
+        quantProdutos = 0;
         Scanner dados;
         Produto[] dadosCarregados;
         try{
@@ -125,18 +131,85 @@ public class AppOficina {
         return dadosCarregados;
     }
 
+    /** Após carregar ou alterar produtos, mantém cópias ordenadas para busca binária (Tarefa 2). */
+    static void prepararIndicesOrdenados() {
+        if (produtos == null || quantProdutos == 0) {
+            produtosPorId = new Produto[0];
+            produtosPorDescricao = new Produto[0];
+            return;
+        }
+        Produto[] baseId = Arrays.copyOf(produtos, quantProdutos);
+        Mergesort<Produto> msId = new Mergesort<>();
+        produtosPorId = msId.ordenar(baseId, new ComparadorPorCodigo());
+        Produto[] baseDesc = Arrays.copyOf(produtos, quantProdutos);
+        Mergesort<Produto> msDesc = new Mergesort<>();
+        produtosPorDescricao = msDesc.ordenar(baseDesc, new ComparadorPorDescricao());
+    }
+
+    static Produto buscarProdutoPorId(int id) {
+        if (produtosPorId == null || quantProdutos == 0) {
+            return null;
+        }
+        int lo = 0;
+        int hi = quantProdutos - 1;
+        while (lo <= hi) {
+            int mid = (lo + hi) >>> 1;
+            int cmp = Integer.compare(produtosPorId[mid].hashCode(), id);
+            if (cmp == 0) {
+                return produtosPorId[mid];
+            }
+            if (cmp < 0) {
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        return null;
+    }
+
+    static Produto buscarProdutoPorDescricao(String descricaoExata) {
+        if (produtosPorDescricao == null || quantProdutos == 0) {
+            return null;
+        }
+        int lo = 0;
+        int hi = quantProdutos - 1;
+        while (lo <= hi) {
+            int mid = (lo + hi) >>> 1;
+            int cmp = produtosPorDescricao[mid].getDescricao().compareTo(descricaoExata);
+            if (cmp == 0) {
+                return produtosPorDescricao[mid];
+            }
+            if (cmp < 0) {
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        return null;
+    }
 
     static Produto localizarProduto() {
         cabecalho();
-        System.out.println("Localizando um produto");
-        int numero = lerNumero("Digite o identificador do produto", Integer.class);
-        Produto localizado = null;
-        
-        for (int i = 0; i < quantProdutos && localizado == null; i++) {
-            if (produtos[i].hashCode() == numero)
-                localizado = produtos[i];
+        System.out.println("Localizar produto (busca binária)");
+        System.out.println("1 - Por identificador (código)");
+        System.out.println("2 - Por descrição exata");
+        Integer modo = lerNumero("Digite sua opção", Integer.class);
+        if (modo == null) {
+            return null;
         }
-        return localizado;
+        if (modo == 1) {
+            Integer numero = lerNumero("Digite o identificador do produto", Integer.class);
+            if (numero == null) {
+                return null;
+            }
+            return buscarProdutoPorId(numero);
+        }
+        if (modo == 2) {
+            System.out.print("Digite a descrição exata do produto: ");
+            String desc = teclado.nextLine().trim();
+            return buscarProdutoPorDescricao(desc);
+        }
+        return null;
     }
 
     private static void mostrarProduto(Produto produto) {
@@ -164,22 +237,60 @@ public class AppOficina {
 
     static void ordenarProdutos(){
         cabecalho();
-        
-        int opcao = exibirMenuOrdenadores();
-        //Complete com a sua lógica
-        ordenador = null;
+        if (produtos == null || quantProdutos == 0) {
+            System.out.println("Não há produtos para ordenar.");
+            return;
+        }
+        Integer opcaoOrd = exibirMenuOrdenadores();
+        if (opcaoOrd == null || opcaoOrd == 0) {
+            return;
+        }
+        Integer opcaoCmp = exibirMenuComparadores();
+        if (opcaoCmp == null || opcaoCmp == 0) {
+            return;
+        }
+
+        Comparator<Produto> comparador = (opcaoCmp == 2)
+                ? new ComparadorPorCodigo()
+                : new ComparadorPorDescricao();
+
+        ordenador = switch (opcaoOrd) {
+            case 1 -> new BubbleSort<>();
+            case 2 -> new InsertionSort<>();
+            case 3 -> new SelectionSort<>();
+            case 4 -> new Mergesort<>();
+            default -> null;
+        };
+        if (ordenador == null) {
+            System.out.println("Opção de ordenador inválida.");
+            return;
+        }
+
+        Produto[] amostra = Arrays.copyOf(produtos, quantProdutos);
+        Produto[] ordenado = ordenador.ordenar(amostra, comparador);
+        System.out.println("Comparações: " + ordenador.getComparacoes());
+        System.out.println("Movimentações: " + ordenador.getMovimentacoes());
+        System.out.println("Tempo de ordenação (ms): " + ordenador.getTempoOrdenacao());
+
+        verificarSubstituicao(ordenado);
     }
 
     static void embaralharProdutos(){
-        Collections.shuffle(Arrays.asList(produtos));
+        if (produtos == null || quantProdutos == 0) {
+            return;
+        }
+        Collections.shuffle(Arrays.asList(produtos).subList(0, quantProdutos));
     }
 
-    static void verificarSubstituicao(Produto[] dadosOriginais, Produto[] copiaDados){
+    static void verificarSubstituicao(Produto[] copiaDados){
         cabecalho();
-        System.out.print("Deseja sobrescrever os dados originais pelos ordenados (S/N)?");
+        System.out.print("Deseja sobrescrever os dados originais pelos ordenados (S/N)? ");
         String resposta = teclado.nextLine().toUpperCase();
-        if(resposta.equals("S"))
-            dadosOriginais = Arrays.copyOf(copiaDados, copiaDados.length);
+        if (resposta.equals("S")) {
+            produtos = Arrays.copyOf(copiaDados, copiaDados.length);
+            quantProdutos = copiaDados.length;
+            prepararIndicesOrdenados();
+        }
     }
 
     static void listarProdutos(){
@@ -193,6 +304,9 @@ public class AppOficina {
         teclado = new Scanner(System.in);
         
         produtos = carregarProdutos(nomeArquivoDados);
+        if (produtos != null && quantProdutos > 0) {
+            prepararIndicesOrdenados();
+        }
         embaralharProdutos();
 
         int opcao = -1;
