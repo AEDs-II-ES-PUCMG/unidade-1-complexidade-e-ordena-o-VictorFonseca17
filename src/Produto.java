@@ -86,6 +86,11 @@ public abstract class Produto implements Comparable<Produto> {
      * @return Valor de venda do produto (double, positivo)
      */
     public abstract double valorDeVenda();
+
+    /** Descrição cadastrada do produto (usada em ordenação e busca). */
+    public String getDescricao() {
+        return descricao;
+    }
     
     @Override
     /**

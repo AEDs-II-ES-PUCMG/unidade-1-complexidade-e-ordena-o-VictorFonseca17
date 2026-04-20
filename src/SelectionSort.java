@@ -1,4 +1,3 @@
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -58,6 +57,7 @@ public class SelectionSort<T extends Comparable<T>> implements IOrdenador<T>{
 	}
 	
 	public double getTempoOrdenacao() {
-	    return  0;
+	    if (inicio == null || termino == null) return 0;
+	    return java.time.Duration.between(inicio, termino).toNanos() / 1_000_000.0;
 	}
 }
