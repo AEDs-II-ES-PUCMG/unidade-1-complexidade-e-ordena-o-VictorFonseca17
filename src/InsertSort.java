@@ -3,7 +3,6 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Comparator;
 
-
 public class InsertSort<T extends Comparable<T>> implements IOrdenador<T>{
 
 	private long comparacoes;

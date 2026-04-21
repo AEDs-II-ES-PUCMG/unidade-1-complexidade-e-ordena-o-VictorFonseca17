@@ -37,7 +37,7 @@ public class AppOficina {
     static Produto[] produtos;
     static int quantProdutos = 0;
     static String nomeArquivoDados = "produtos.txt";
-    static IOrdenador<Produto> ordenador;
+    static IOrdenator ordenador;
 
     // #region utilidades
     static Scanner teclado;
