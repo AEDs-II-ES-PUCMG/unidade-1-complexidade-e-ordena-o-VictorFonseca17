@@ -57,10 +57,24 @@ public abstract class Produto implements Comparable<Produto>{
      * Retorna o valor de venda do produto, considerando seu preço de custo e margem de lucro.
      * @return Valor de venda do produto (double, positivo)
      */
-	public abstract double valorDeVenda();
-	
-	/**
-     * Descrição, em string, do produto, contendo sua descrição e o valor de venda.
+    public abstract double valorDeVenda();
+
+    /** Descrição cadastrada do produto (usada em ordenação e busca). */
+    public String getDescricao() {
+        return descricao;
+    }
+    
+    @Override
+    /**
+     * Retorna o código identificador do produto. É um valor único para cada produto (==chave)
+     * @return Inteiro positivo com o identificador do produto
+     */
+    public int hashCode(){
+        return idProduto;
+    }
+
+    /**
+     * Descrição em string do produto, contendo sua descrição e o valor de venda.
      *  @return String com o formato:
      * [NOME]: R$ [VALOR DE VENDA]
      */

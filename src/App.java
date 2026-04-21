@@ -1,12 +1,4 @@
-import java.nio.charset.Charset;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Scanner;
-import java.io.File;
-import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
+import java.util.Random;
 
 public class App {
 
@@ -399,10 +391,7 @@ public class App {
         ordenador.setComparador(comparadorPorData);
         pedidosOrdenadosPorData = ordenador.ordenar(pedidosCadastrados);
 
-        pedidosOrdenadosPorValor = Arrays.copyOf(pedidosCadastrados, quantPedidos);
-        IOrdenator<Pedido> ordenadorValor = new Heapsort<>();
-        ordenadorValor.setComparador(new ComparadorCriterioA());
-        pedidosOrdenadosPorValor = ordenadorValor.ordenar(pedidosOrdenadosPorValor);
+        bolha.ordenar(vetor);
 
         int opcao = -1;
       
@@ -418,6 +407,20 @@ public class App {
             pausa();
         } while (opcao != 0);       
 
-        teclado.close();    
+        InsertionSort<Integer> insercao = new InsertionSort<>();
+        Integer[] vetorInsercao = gerarVetorObjetos(tam);
+        insercao.ordenar(vetorInsercao);
+        System.out.println("\nVetor ordenado método Inserção:");
+        System.out.println("Comparações: " + insercao.getComparacoes());
+        System.out.println("Movimentações: " + insercao.getMovimentacoes());
+        System.out.println("Tempo de ordenação (ms): " + insercao.getTempoOrdenacao());
+
+        SelectionSort<Integer> selecao = new SelectionSort<>();
+        Integer[] vetorSelecao = gerarVetorObjetos(tam);
+        selecao.ordenar(vetorSelecao);
+        System.out.println("\nVetor ordenado método Seleção:");
+        System.out.println("Comparações: " + selecao.getComparacoes());
+        System.out.println("Movimentações: " + selecao.getMovimentacoes());
+        System.out.println("Tempo de ordenação (ms): " + selecao.getTempoOrdenacao());
     }
 }
